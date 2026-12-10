@@ -221,5 +221,6 @@ secret_*
 # Local Python environments for the API and the bot
 /api/.venv/
 /bot/.venv/
+/web/.venv/
 
 *.tgz

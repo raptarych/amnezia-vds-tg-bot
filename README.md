@@ -13,6 +13,7 @@ api/            HTTP API (FastAPI)
   openapi.json  сгенерированная OpenAPI-спецификация (в git)
   tests/        тесты
   deploy.sh     деплой на Ubuntu 24 (systemd)
+web/            HTTPS-панель управления Amnezia и Telemost
 bot/            Telegram-бот (aiogram)
   app/          код бота
   client/       клиент, сгенерированный из openapi.json
@@ -40,6 +41,10 @@ uvicorn app.main:app --reload
 
 Тесты: `pytest tests -q`. Спецификацию можно перегенерировать командой
 `python gen_openapi.py`.
+
+Публичная панель на HTTPS/8841, исходники и эксплуатационные шаги описаны в
+`web/` и `DEPLOYMENT.md`. Первую учётную запись создают интерактивной командой
+на VPS; остальные пользователи управляются из панели.
 
 ### Деплой API
 

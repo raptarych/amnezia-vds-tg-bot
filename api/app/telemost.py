@@ -127,7 +127,18 @@ class TelemostManager:
                 request_key TEXT UNIQUE, error TEXT,
                 created REAL NOT NULL, updated REAL NOT NULL)""")
         if os.name != "nt":
-            self.db_path.chmod(0o600)
+            # The web UI shares the SQLite registry through one dedicated group.
+            # It contains bearer meeting links; no other local users get access.
+            try:
+                import grp
+
+                web_gid = grp.getgrnam("amnezia-web").gr_gid
+                os.chown(self.root, 0, web_gid)
+                self.root.chmod(0o770)
+                self.db_path.chmod(0o660)
+                os.chown(self.db_path, 0, web_gid)
+            except KeyError:
+                self.db_path.chmod(0o600)
 
     @contextmanager
     def db(self):

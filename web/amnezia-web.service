@@ -1,0 +1,33 @@
+[Unit]
+Description=Amnezia VPN administration web panel
+After=network-online.target amnezia-vds-api.service
+Wants=network-online.target
+Requires=amnezia-vds-api.service
+
+[Service]
+Type=simple
+User=amnezia-web
+Group=amnezia-web
+SupplementaryGroups=amnezia-web
+WorkingDirectory=/opt/amnezia-vds-web/web
+Environment=AMNEZIA_WEB_API_URL=http://127.0.0.1:8123
+Environment=AMNEZIA_WEB_DB=/var/lib/amnezia-vds/telemost.sqlite3
+Environment=AMNEZIA_WEB_API_SECRET_FILE=%d/api-secret
+Environment=AMNEZIA_WEB_ALLOWED_HOSTS=*
+LoadCredential=api-secret:/etc/amnezia-vds/api_secret
+LoadCredential=web-key:/etc/amnezia-vds/web-key.pem
+LoadCredential=web-cert:/etc/amnezia-vds/web-cert.pem
+ExecStart=/opt/amnezia-vds-api/.venv/bin/uvicorn web.app:app --host 0.0.0.0 --port 8841 --ssl-keyfile %d/web-key --ssl-certfile %d/web-cert --workers 1
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/amnezia-vds
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
