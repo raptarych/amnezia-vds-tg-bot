@@ -1,0 +1,24 @@
+[Unit]
+Description=Telemost access %i
+Wants=network-online.target 3proxy.service awg-routing.service
+After=network-online.target 3proxy.service awg-routing.service
+ConditionPathExists=/etc/whitelist-bypass/cookies-yandex.json
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=whitelist-bypass
+Group=whitelist-bypass
+WorkingDirectory=/var/lib/whitelist-bypass/instances/%i/runtime
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/amnezia-vds-api/deploy/telemost-launcher.py %i
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/whitelist-bypass/instances/%i/runtime
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=256M

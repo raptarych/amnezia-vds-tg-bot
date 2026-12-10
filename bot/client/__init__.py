@@ -1,5 +1,5 @@
+"""A client library for accessing Amnezia VPN Management API"""
 
-""" A client library for accessing Amnezia VPN Management API """
 from .client import AuthenticatedClient, Client
 
 __all__ = (

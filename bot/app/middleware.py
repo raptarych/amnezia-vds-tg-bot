@@ -52,7 +52,7 @@ class AccessMiddleware(BaseMiddleware):
         username = sender.username
         user_id = sender.id
 
-        if not self._config.is_user_allowed(username):
+        if not self._config.is_user_allowed(username, user_id):
             access_logger.warning(
                 "Denied access: user_id=%s username=%r type=%s",
                 user_id,

@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     #: Directory where per-key configuration files are stored.
     awg_dir: str = "/root/awg"
 
+    telemost_enabled: bool = False
+    telemost_data_dir: str = "/var/lib/amnezia-vds"
+    telemost_instances_dir: str = "/var/lib/whitelist-bypass/instances"
+
     #: Root logging level (DEBUG, INFO, WARNING, ERROR).
     log_level: str = "INFO"
 

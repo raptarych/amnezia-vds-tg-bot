@@ -1,69 +1,55 @@
 from http import HTTPStatus
-from typing import Any, cast
-from urllib.parse import quote
+from typing import Any, Optional, Union
 
 import httpx
 
-from ...client import AuthenticatedClient, Client
-from ...types import Response, UNSET
 from ... import errors
-
+from ...client import AuthenticatedClient, Client
 from ...models.http_validation_error import HTTPValidationError
 from ...models.key_deleted import KeyDeleted
-from ...types import UNSET, Unset
-from typing import cast
-
+from ...types import Response, Unset
 
 
 def _get_kwargs(
     key_name: str,
     *,
-    x_api_secret: str | Unset = '',
-
+    x_api_secret: Union[Unset, str] = "",
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
     if not isinstance(x_api_secret, Unset):
         headers["X-API-Secret"] = x_api_secret
 
-
-
-    
-
-    
-
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/keys/{key_name}".format(key_name=quote(str(key_name), safe=""),),
+        "url": "/keys/{key_name}".format(
+            key_name=key_name,
+        ),
     }
-
 
     _kwargs["headers"] = headers
     return _kwargs
 
 
-
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> HTTPValidationError | KeyDeleted | None:
+def _parse_response(
+    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+) -> Optional[Union[HTTPValidationError, KeyDeleted]]:
     if response.status_code == 200:
         response_200 = KeyDeleted.from_dict(response.json())
 
-
-
         return response_200
-
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
 
-
-
         return response_422
-
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
         return None
 
 
-def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[HTTPValidationError | KeyDeleted]:
+def _build_response(
+    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+) -> Response[Union[HTTPValidationError, KeyDeleted]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -75,31 +61,28 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Res
 def sync_detailed(
     key_name: str,
     *,
-    client: AuthenticatedClient | Client,
-    x_api_secret: str | Unset = '',
-
-) -> Response[HTTPValidationError | KeyDeleted]:
-    """ Delete a key
+    client: Union[AuthenticatedClient, Client],
+    x_api_secret: Union[Unset, str] = "",
+) -> Response[Union[HTTPValidationError, KeyDeleted]]:
+    """Delete a key
 
      Runs the management script 'remove' command.
 
     Args:
         key_name (str):
-        x_api_secret (str | Unset):  Default: ''.
+        x_api_secret (Union[Unset, str]):  Default: ''.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError | KeyDeleted]
-     """
-
+        Response[Union[HTTPValidationError, KeyDeleted]]
+    """
 
     kwargs = _get_kwargs(
         key_name=key_name,
-x_api_secret=x_api_secret,
-
+        x_api_secret=x_api_secret,
     )
 
     response = client.get_httpx_client().request(
@@ -108,100 +91,94 @@ x_api_secret=x_api_secret,
 
     return _build_response(client=client, response=response)
 
+
 def sync(
     key_name: str,
     *,
-    client: AuthenticatedClient | Client,
-    x_api_secret: str | Unset = '',
-
-) -> HTTPValidationError | KeyDeleted | None:
-    """ Delete a key
+    client: Union[AuthenticatedClient, Client],
+    x_api_secret: Union[Unset, str] = "",
+) -> Optional[Union[HTTPValidationError, KeyDeleted]]:
+    """Delete a key
 
      Runs the management script 'remove' command.
 
     Args:
         key_name (str):
-        x_api_secret (str | Unset):  Default: ''.
+        x_api_secret (Union[Unset, str]):  Default: ''.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError | KeyDeleted
-     """
-
+        Union[HTTPValidationError, KeyDeleted]
+    """
 
     return sync_detailed(
         key_name=key_name,
-client=client,
-x_api_secret=x_api_secret,
-
+        client=client,
+        x_api_secret=x_api_secret,
     ).parsed
+
 
 async def asyncio_detailed(
     key_name: str,
     *,
-    client: AuthenticatedClient | Client,
-    x_api_secret: str | Unset = '',
-
-) -> Response[HTTPValidationError | KeyDeleted]:
-    """ Delete a key
+    client: Union[AuthenticatedClient, Client],
+    x_api_secret: Union[Unset, str] = "",
+) -> Response[Union[HTTPValidationError, KeyDeleted]]:
+    """Delete a key
 
      Runs the management script 'remove' command.
 
     Args:
         key_name (str):
-        x_api_secret (str | Unset):  Default: ''.
+        x_api_secret (Union[Unset, str]):  Default: ''.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError | KeyDeleted]
-     """
-
+        Response[Union[HTTPValidationError, KeyDeleted]]
+    """
 
     kwargs = _get_kwargs(
         key_name=key_name,
-x_api_secret=x_api_secret,
-
+        x_api_secret=x_api_secret,
     )
 
-    response = await client.get_async_httpx_client().request(
-        **kwargs
-    )
+    response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
 
 async def asyncio(
     key_name: str,
     *,
-    client: AuthenticatedClient | Client,
-    x_api_secret: str | Unset = '',
-
-) -> HTTPValidationError | KeyDeleted | None:
-    """ Delete a key
+    client: Union[AuthenticatedClient, Client],
+    x_api_secret: Union[Unset, str] = "",
+) -> Optional[Union[HTTPValidationError, KeyDeleted]]:
+    """Delete a key
 
      Runs the management script 'remove' command.
 
     Args:
         key_name (str):
-        x_api_secret (str | Unset):  Default: ''.
+        x_api_secret (Union[Unset, str]):  Default: ''.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError | KeyDeleted
-     """
+        Union[HTTPValidationError, KeyDeleted]
+    """
 
-
-    return (await asyncio_detailed(
-        key_name=key_name,
-client=client,
-x_api_secret=x_api_secret,
-
-    )).parsed
+    return (
+        await asyncio_detailed(
+            key_name=key_name,
+            client=client,
+            x_api_secret=x_api_secret,
+        )
+    ).parsed

@@ -13,7 +13,8 @@ from fastapi.responses import JSONResponse, Response
 
 from .config import get_settings
 from .logging_setup import api_logger, configure_logging, normalize_level
-from .routers import keys, server
+from .routers import keys, server, telemost
+from .telemost import TelemostManager
 
 BOOTSTRAP_SECRET_ENV = "AMNEZIA_API_BOOTSTRAP_SECRET"
 
@@ -44,7 +45,20 @@ async def lifespan(_app: FastAPI):
     else:
         api_logger.info("API secret file found at %s", secret_path)
 
-    yield
+    manager = None
+    if settings.telemost_enabled:
+        manager = TelemostManager(
+            Path(settings.telemost_data_dir), Path(settings.telemost_instances_dir),
+            maximum=2,
+        )
+        manager.start()
+    _app.state.telemost = manager
+    try:
+        yield
+    finally:
+        if manager:
+            manager.stop()
+        _app.state.telemost = None
     api_logger.info("Amnezia VPN management API shutting down")
 
 
@@ -73,6 +87,8 @@ async def request_logging_middleware(request: Request, call_next):
     status_code = 500
     try:
         response = await call_next(request)
+        if request.url.path.startswith("/telemost/"):
+            response.headers["Cache-Control"] = "no-store"
         status_code = response.status_code
         return response
     finally:
@@ -119,3 +135,5 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 app.include_router(keys.router)
 app.include_router(server.router)
+
+app.include_router(telemost.router)

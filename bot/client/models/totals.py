@@ -1,56 +1,40 @@
-from __future__ import annotations
-
 from collections.abc import Mapping
-from typing import Any, TypeVar, BinaryIO, TextIO, TYPE_CHECKING, Generator
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
-
-
-
-
-
-
 T = TypeVar("T", bound="Totals")
-
 
 
 @_attrs_define
 class Totals:
-    """ Aggregated traffic totals across all peers.
+    """Aggregated traffic totals across all peers.
 
-        Attributes:
-            received (str): Total data received by all peers.
-            sent (str): Total data sent by all peers.
-     """
+    Attributes:
+        received (str): Total data received by all peers.
+        sent (str): Total data sent by all peers.
+    """
 
     received: str
     sent: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
-
-
-
-
 
     def to_dict(self) -> dict[str, Any]:
         received = self.received
 
         sent = self.sent
 
-
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({
-            "received": received,
-            "sent": sent,
-        })
+        field_dict.update(
+            {
+                "received": received,
+                "sent": sent,
+            }
+        )
 
         return field_dict
-
-
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
@@ -63,7 +47,6 @@ class Totals:
             received=received,
             sent=sent,
         )
-
 
         totals.additional_properties = d
         return totals

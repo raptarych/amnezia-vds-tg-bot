@@ -33,6 +33,7 @@ HELP_TEXT = (
     "/delete - удалить ключ\n"
     "/list - список ключей и статистика\n"
     "/restart - перезапустить сервис\n"
+    "/telemost - доступы Телемоста (2 устройства)\n"
     "/cancel - отменить текущее действие"
 )
 
@@ -61,6 +62,7 @@ def main_menu() -> InlineKeyboardMarkup:
     """Return the main inline keyboard with all actions."""
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="🌐 Телемост", callback_data="tm:list")],
             [
                 InlineKeyboardButton(
                     text="🗝 Создать ключ", callback_data="menu:generate"

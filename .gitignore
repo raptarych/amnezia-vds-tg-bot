@@ -222,3 +222,4 @@ secret_*
 /api/.venv/
 /bot/.venv/
 
+*.tgz

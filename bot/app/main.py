@@ -15,8 +15,10 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from .api import AmneziaClient
 from .config import load_config
 from .handlers.commands import router as commands_router
+from .handlers.telemost import router as telemost_router
 from .logging_setup import bot_logger, configure_logging, normalize_level
 from .middleware import AccessMiddleware
+from .telemost_api import TelemostClient
 
 
 async def main() -> None:
@@ -41,9 +43,11 @@ async def main() -> None:
     dp.message.outer_middleware(AccessMiddleware(config))
     dp.callback_query.outer_middleware(AccessMiddleware(config))
 
+    dp.include_router(telemost_router)
     dp.include_router(commands_router)
 
     dp["amnezia"] = api
+    dp["telemost"] = TelemostClient(config)
 
     bot_logger.info("Bot starting; polling for updates from the API at %s", config.api_url)
     await dp.start_polling(bot, allowed_updates=["message", "callback_query"])

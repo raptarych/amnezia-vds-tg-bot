@@ -20,6 +20,7 @@ TEMPLATE = {
     "telegram_bot_token": "YOUR_BOT_TOKEN_HERE",
     "http_api_url": "http://127.0.0.1:8123",
     "http_api_secret": "YOUR_API_SECRET_HERE",
+    "allowed_user_ids": [],
     "allowed_usernames": [
         "username1",
         "username2",
@@ -72,8 +73,14 @@ class BotConfig:
             or self.data.get("logging", {}).get("file", "")
         )
 
-    def is_user_allowed(self, username: str | None) -> bool:
+    @property
+    def allowed_user_ids(self) -> set[int]:
+        return {int(value) for value in self.data.get("allowed_user_ids", [])}
+
+    def is_user_allowed(self, username: str | None, user_id: int | None = None) -> bool:
         """Return ``True`` if a Telegram username is authorised to use the bot."""
+        if self.allowed_user_ids:
+            return user_id in self.allowed_user_ids
         if not username:
             return False
         return username.lstrip("@") in self.allowed_usernames
